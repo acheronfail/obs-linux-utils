@@ -29,6 +29,67 @@ QMainWindow#OBSBasic QDockWidget::title {
     background-color: #60202e;
     border-color: #9e3e50;
 }
+#controlsFrame QPushButton[class~="state-active"]:enabled,
+QDockWidget QPushButton:checked:enabled,
+QDockWidget QToolButton:checked:enabled,
+QDockWidget QListView::item:selected:enabled,
+QDockWidget QTreeView::item:selected:enabled,
+QDockWidget QTableView::item:selected:enabled,
+SceneTree::item:checked,
+QTabBar::tab:selected,
+QComboBox::item:selected:enabled,
+QComboBox QAbstractItemView::item:selected:enabled,
+QMenuBar::item:selected:enabled,
+QMenu::item:selected:enabled {
+    background-color: #a51d36;
+    border-color: #d45168;
+    color: #fff4f5;
+}
+#controlsFrame QPushButton[class~="state-active"]:enabled:hover,
+QDockWidget QPushButton:checked:enabled:hover,
+QDockWidget QToolButton:checked:enabled:hover,
+QDockWidget QListView::item:selected:enabled:hover,
+QDockWidget QTreeView::item:selected:enabled:hover,
+QDockWidget QTableView::item:selected:enabled:hover,
+SceneTree::item:checked:hover {
+    background-color: #b52a43;
+}
+#controlsFrame QPushButton[class~="state-active"]:enabled:pressed {
+    background-color: #7f172b;
+}
+QDockWidget QListView::item:selected:focus,
+QDockWidget QTreeView::item:selected:focus,
+QDockWidget QTableView::item:selected:focus,
+SceneTree::item:checked:focus {
+    border-color: #fff4f5;
+}
+QDockWidget QAbstractItemView,
+QDockWidget QLineEdit,
+QComboBox,
+QComboBox QAbstractItemView {
+    selection-background-color: #a51d36;
+    selection-color: #fff4f5;
+}
+QDockWidget QComboBox:focus,
+QDockWidget QComboBox:on,
+QDockWidget QAbstractSpinBox:focus,
+QDockWidget QLineEdit:focus {
+    border-color: #d45168;
+}
+QSlider::sub-page:horizontal:enabled,
+QSlider::add-page:vertical:enabled {
+    background-color: #a51d36;
+}
+/* The mixer marks non-active categories with a style class. */
+VolumeControl[class=""] .mixer-category,
+VolumeControl[class="VolumeControl"] .mixer-category {
+    background-color: #60202e;
+    color: #fff4f5;
+}
+VolumeControl[class="volume-pinned"] .mixer-category {
+    background-color: #a51d36;
+    color: #fff4f5;
+}
 )";
 
 class LiveReminder final : public QObject {

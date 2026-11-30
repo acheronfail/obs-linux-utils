@@ -13,7 +13,7 @@ See at a glance when OBS is still streaming.
 
 **While streaming**
 
-[![OBS with a red LIVE banner, elapsed timer, burgundy dock headers, and the Stop Streaming button visible](docs/screenshots/live-reminder.png)](docs/screenshots/live-reminder.png)
+[![OBS with a red LIVE banner, red selections in Scenes and Sources, and red active output controls](docs/screenshots/live-reminder.png)](docs/screenshots/live-reminder.png)
 
 [Live Reminder documentation](plugins/live-reminder/README.md)
 
