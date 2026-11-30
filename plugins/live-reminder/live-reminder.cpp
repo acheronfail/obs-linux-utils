@@ -2,14 +2,11 @@
 #include <obs-module.h>
 
 #include <QAction>
-#include <QElapsedTimer>
-#include <QHBoxLayout>
-#include <QLabel>
 #include <QMainWindow>
 #include <QPointer>
 #include <QSignalBlocker>
-#include <QTimer>
-#include <QToolBar>
+
+#include <optional>
 
 OBS_DECLARE_MODULE()
 
@@ -98,10 +95,7 @@ public:
 		: QObject(window), window(window), action(action)
 	{
 		action->setCheckable(true);
-		connect(action, &QAction::toggled, this, &LiveReminder::setVisible);
-
-		timer.setInterval(250);
-		connect(&timer, &QTimer::timeout, this, &LiveReminder::updateClock);
+		connect(action, &QAction::toggled, this, &LiveReminder::setThemeActive);
 		obs_frontend_add_event_callback(frontendEvent, this);
 	}
 
@@ -111,7 +105,7 @@ public:
 			obs_frontend_remove_event_callback(frontendEvent, this);
 			callbackRegistered = false;
 		}
-		setVisible(false);
+		setThemeActive(false);
 		delete action.data();
 	}
 
@@ -149,111 +143,27 @@ private:
 			action->setEnabled(!active);
 		}
 
-		if (active && toolbar) {
-			// A real stream can start while the preview is already visible.
-			previewLabel->hide();
-			elapsed.start();
-			updateClock();
-		}
-		setVisible(active);
+		setThemeActive(active);
 	}
 
-	void setVisible(bool enabled)
+	void setThemeActive(bool enabled)
 	{
-		if (enabled == (toolbar != nullptr))
+		if (enabled == originalStyle.has_value())
 			return;
 
 		if (enabled) {
 			originalStyle = window->styleSheet();
-			window->setStyleSheet(originalStyle + QString::fromLatin1(liveWindowStyle));
-			createBanner();
-			elapsed.start();
-			updateClock();
-			timer.start();
+			window->setStyleSheet(*originalStyle + QString::fromLatin1(liveWindowStyle));
 			return;
 		}
 
-		timer.stop();
-		window->removeToolBar(toolbar);
-		delete toolbar;
-		toolbar = nullptr;
-		clockLabel = nullptr;
-		previewLabel = nullptr;
-		window->setStyleSheet(originalStyle);
-		originalStyle.clear();
-	}
-
-	void createBanner()
-	{
-		toolbar = new QToolBar(window);
-		toolbar->setObjectName(QStringLiteral("liveReminderBanner"));
-		toolbar->setMovable(false);
-		toolbar->setFloatable(false);
-		toolbar->setAllowedAreas(Qt::TopToolBarArea);
-		toolbar->toggleViewAction()->setVisible(false);
-		toolbar->setStyleSheet(QStringLiteral(R"(
-QToolBar#liveReminderBanner {
-    background: #a51d36;
-    border: none;
-    border-bottom: 2px solid #ed7086;
-    margin: 0;
-    padding: 0;
-    spacing: 0;
-}
-)"));
-
-		auto *content = new QWidget(toolbar);
-		content->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
-		auto *layout = new QHBoxLayout(content);
-		layout->setContentsMargins(14, 6, 14, 6);
-		layout->setSpacing(12);
-
-		auto *indicator = new QWidget(content);
-		indicator->setObjectName(QStringLiteral("liveReminderIndicator"));
-		indicator->setFixedSize(10, 10);
-		indicator->setStyleSheet(QStringLiteral(
-			"#liveReminderIndicator { background: #ffffff; border-radius: 5px; }"));
-		layout->addWidget(indicator);
-
-		auto *liveLabel = new QLabel(QStringLiteral("LIVE"), content);
-		liveLabel->setStyleSheet(QStringLiteral("color: #ffffff; font-size: 17px; font-weight: 700;"));
-		layout->addWidget(liveLabel);
-
-		clockLabel = new QLabel(content);
-		clockLabel->setStyleSheet(
-			QStringLiteral("color: #ffffff; font-family: monospace; font-size: 15px; font-weight: 600;"));
-		layout->addWidget(clockLabel);
-		layout->addStretch();
-
-		previewLabel = new QLabel(QStringLiteral("PREVIEW"), content);
-		previewLabel->setStyleSheet(QStringLiteral(
-			"color: #fff2f4; background: #78142a; border-radius: 4px; padding: 3px 8px;"
-			"font-size: 11px; font-weight: 700;"));
-		layout->addWidget(previewLabel);
-		previewLabel->setVisible(!streaming);
-
-		toolbar->addWidget(content);
-		window->addToolBar(Qt::TopToolBarArea, toolbar);
-		toolbar->show();
-	}
-
-	void updateClock()
-	{
-		const auto seconds = elapsed.elapsed() / 1000;
-		clockLabel->setText(QStringLiteral("%1:%2:%3")
-					    .arg(seconds / 3600, 2, 10, QLatin1Char('0'))
-					    .arg(seconds / 60 % 60, 2, 10, QLatin1Char('0'))
-					    .arg(seconds % 60, 2, 10, QLatin1Char('0')));
+		window->setStyleSheet(*originalStyle);
+		originalStyle.reset();
 	}
 
 	QMainWindow *window;
 	QPointer<QAction> action;
-	QToolBar *toolbar = nullptr;
-	QLabel *clockLabel = nullptr;
-	QLabel *previewLabel = nullptr;
-	QTimer timer;
-	QElapsedTimer elapsed;
-	QString originalStyle;
+	std::optional<QString> originalStyle;
 	bool streaming = false;
 	bool callbackRegistered = true;
 };
@@ -283,7 +193,7 @@ const char *obs_module_name()
 
 const char *obs_module_description()
 {
-	return "Shows a red live indicator while OBS is streaming.";
+	return "Applies a red accent while OBS is streaming.";
 }
 
 void obs_module_unload()

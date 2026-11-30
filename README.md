@@ -8,12 +8,12 @@ Small plugins for OBS Studio 33 and later, developed and tested on Linux Flatpak
 
 See at a glance when OBS is still streaming.
 
-- 🔴 Turns OBS burgundy and shows a red **LIVE** banner with an elapsed timer.
+- 🔴 Turns OBS burgundy while streaming, with red highlights across the built-in docks.
 - 👀 Preview the look offline from **Tools → Live Reminder Preview**.
 
 **While streaming**
 
-[![OBS with a red LIVE banner, red selections in Scenes and Sources, and red active output controls](docs/screenshots/live-reminder.png)](docs/screenshots/live-reminder.png)
+[![OBS streaming with burgundy docks, red selections in Scenes and Sources, and a stream timer in the status bar](docs/screenshots/live-reminder.png)](docs/screenshots/live-reminder.png)
 
 [Live Reminder documentation](plugins/live-reminder/README.md)
 
