@@ -54,6 +54,11 @@ SceneTree::item:checked:hover {
 #controlsFrame QPushButton[class~="state-active"]:enabled:pressed {
     background-color: #7f172b;
 }
+#controlsFrame #broadcastButton[broadcastState="active"]:disabled {
+    background-color: #60202e;
+    border-color: #9e3e50;
+    color: #e0acb6;
+}
 QDockWidget QListView::item:selected:focus,
 QDockWidget QTreeView::item:selected:focus,
 QDockWidget QTableView::item:selected:focus,
