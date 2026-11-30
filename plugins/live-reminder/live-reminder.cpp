@@ -6,10 +6,8 @@
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QMainWindow>
-#include <QPainter>
 #include <QPointer>
 #include <QSignalBlocker>
-#include <QSystemTrayIcon>
 #include <QTimer>
 #include <QToolBar>
 
@@ -52,7 +50,6 @@ public:
 			obs_frontend_remove_event_callback(frontendEvent, this);
 			callbackRegistered = false;
 		}
-		tray.hide();
 		setVisible(false);
 		delete action.data();
 	}
@@ -70,12 +67,6 @@ private:
 			break;
 		case OBS_FRONTEND_EVENT_STREAMING_STOPPED:
 			reminder.setStreaming(false);
-			break;
-		case OBS_FRONTEND_EVENT_REPLAY_BUFFER_STOPPED:
-			reminder.remindIfLive(QStringLiteral("Replay buffer stopped. You're still live."));
-			break;
-		case OBS_FRONTEND_EVENT_RECORDING_STOPPED:
-			reminder.remindIfLive(QStringLiteral("Recording stopped. You're still live."));
 			break;
 		case OBS_FRONTEND_EVENT_EXIT:
 			reminder.shutdown();
@@ -97,39 +88,13 @@ private:
 			action->setEnabled(!active);
 		}
 
-		setVisible(active);
-		if (active) {
+		if (active && toolbar) {
 			// A real stream can start while the preview is already visible.
-			bannerMessage->hide();
-			elapsed.restart();
+			previewLabel->hide();
+			elapsed.start();
 			updateClock();
-
-			QPixmap icon(24, 24);
-			icon.fill(Qt::transparent);
-			QPainter painter(&icon);
-			painter.setRenderHint(QPainter::Antialiasing);
-			painter.setPen(Qt::NoPen);
-			painter.setBrush(QColor(QStringLiteral("#d42b4b")));
-			painter.drawEllipse(3, 3, 18, 18);
-			painter.end();
-			tray.setIcon(QIcon(icon));
-			tray.setToolTip(QStringLiteral("OBS is streaming"));
-			tray.show();
-		} else {
-			tray.hide();
 		}
-	}
-
-	void remindIfLive(const QString &message)
-	{
-		if (!streaming || !obs_frontend_streaming_active())
-			return;
-
-		bannerMessage->setText(message);
-		bannerMessage->show();
-		if (QSystemTrayIcon::isSystemTrayAvailable() && QSystemTrayIcon::supportsMessages()) {
-			tray.showMessage(QStringLiteral("OBS is still live"), message, QSystemTrayIcon::Warning);
-		}
+		setVisible(active);
 	}
 
 	void setVisible(bool enabled)
@@ -152,7 +117,7 @@ private:
 		delete toolbar;
 		toolbar = nullptr;
 		clockLabel = nullptr;
-		bannerMessage = nullptr;
+		previewLabel = nullptr;
 		window->setStyleSheet(originalStyle);
 		originalStyle.clear();
 	}
@@ -199,12 +164,12 @@ QToolBar#liveReminderBanner {
 		layout->addWidget(clockLabel);
 		layout->addStretch();
 
-		bannerMessage = new QLabel(QStringLiteral("PREVIEW"), content);
-		bannerMessage->setStyleSheet(QStringLiteral(
+		previewLabel = new QLabel(QStringLiteral("PREVIEW"), content);
+		previewLabel->setStyleSheet(QStringLiteral(
 			"color: #fff2f4; background: #78142a; border-radius: 4px; padding: 3px 8px;"
 			"font-size: 11px; font-weight: 700;"));
-		layout->addWidget(bannerMessage);
-		bannerMessage->setVisible(!streaming);
+		layout->addWidget(previewLabel);
+		previewLabel->setVisible(!streaming);
 
 		toolbar->addWidget(content);
 		window->addToolBar(Qt::TopToolBarArea, toolbar);
@@ -224,10 +189,9 @@ QToolBar#liveReminderBanner {
 	QPointer<QAction> action;
 	QToolBar *toolbar = nullptr;
 	QLabel *clockLabel = nullptr;
-	QLabel *bannerMessage = nullptr;
+	QLabel *previewLabel = nullptr;
 	QTimer timer;
 	QElapsedTimer elapsed;
-	QSystemTrayIcon tray;
 	QString originalStyle;
 	bool streaming = false;
 	bool callbackRegistered = true;

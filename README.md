@@ -9,16 +9,11 @@ Small plugins for OBS Studio 33 and later, developed and tested on Linux Flatpak
 See at a glance when OBS is still streaming.
 
 - 🔴 Turns OBS burgundy and shows a red **LIVE** banner with an elapsed timer.
-- 🔔 Reminds you if you stop recording or the replay buffer while you're still live.
 - 👀 Preview the look offline from **Tools → Live Reminder Preview**.
 
 **While streaming**
 
 [![OBS with a red LIVE banner, elapsed timer, burgundy dock headers, and the Stop Streaming button visible](docs/screenshots/live-reminder.png)](docs/screenshots/live-reminder.png)
-
-**After stopping the replay buffer**
-
-[![The red LIVE banner warns “Replay buffer stopped. You're still live.”](docs/screenshots/live-reminder-replay-buffer.png)](docs/screenshots/live-reminder-replay-buffer.png)
 
 [Live Reminder documentation](plugins/live-reminder/README.md)
 
