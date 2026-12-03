@@ -2,7 +2,7 @@
 
 Small plugins for OBS Studio 33 and later, developed and tested on Linux Flatpak.
 
-[Live Reminder](#live-reminder) · [How to install](#how-to-install) · [Development](#development)
+[Live Reminder](#live-reminder) · [Browser Source Retry](#browser-source-retry) · [How to install](#how-to-install) · [Development](#development)
 
 ## Live Reminder
 
@@ -16,6 +16,16 @@ See at a glance when OBS is still streaming.
 [![OBS streaming with burgundy docks, red selections in Scenes and Sources, and a stream timer in the status bar](docs/screenshots/live-reminder.png)](docs/screenshots/live-reminder.png)
 
 [Live Reminder documentation](plugins/live-reminder/README.md)
+
+## Browser Source Retry
+
+Automatically refresh Browser Sources as their web servers come online. This is useful for overlays served by Wi-Fi devices that are still booting when you start an OBS output.
+
+- Starts checking when streaming, recording, or the replay buffer starts. Active outputs share one retry session.
+- Retries failed checks about once a second and refreshes each source once its URL responds successfully.
+- Cancels pending checks when the last active output stops.
+
+[Browser Source Retry documentation](plugins/browser-source-retry/README.md)
 
 ## How to install
 
@@ -31,6 +41,12 @@ just install-all
 
 ```sh
 just install live-reminder
+```
+
+**Install only Browser Source Retry**
+
+```sh
+just install browser-source-retry
 ```
 
 Open OBS after installing.
